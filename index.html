@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CODEARENA TN</title>
+<meta name="claude:search" content="CODEARENA TN is a gamified coding education platform. Learn Python, HTML, CSS, JavaScript and algorithms, solve challenges in a code editor with test cases, earn XP and badges, and climb a leaderboard. Neon purple and blue dark gaming look; English, French and Arabic.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:#0a0a0f;color:#e8e8f2;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.glass{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(10px);border-radius:16px}
+.grad{background:linear-gradient(135deg,#8b3dff,#2d7dff)}
+.gtext{background:linear-gradient(90deg,#b77bff,#4da3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glow{box-shadow:0 0 28px rgba(139,61,255,.35)}
+.card{transition:.25s}.card:hover{transform:translateY(-3px);border-color:rgba(139,61,255,.6);box-shadow:0 0 24px rgba(77,163,255,.2)}
+.fade{animation:f .4s ease}@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+textarea{tab-size:2}
+</style></head>
+<body><div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useMemo}=React;
+// CODEARENA TN Supabase public client configuration
+const SUPABASE_URL="https://gnqqylisvvaebbdbliwk.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_R7IbKo2R5SpIRDqSo-sv5Q_fJvvPLWA";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+
+const T={
+en:{home:"Home",courses:"Courses",challenges:"Challenges",compete:"Compete",leaderboard:"Leaderboard",tutor:"AI Tutor",profile:"Profile",dashboard:"Dashboard",
+hero:"Level up your code. Beat the arena.",sub:"Interactive lessons, real challenges with test cases, XP, badges and weekly competitions.",start:"Get Started",explore:"Explore Challenges",
+featured:"Featured challenges",popular:"Popular courses",top:"Top players",welcome:"Welcome back",streak:"day streak",run:"Run tests",reset:"Reset",solved:"Solved",open:"Open",
+search:"Search...",all:"All",beginner:"Beginner",intermediate:"Intermediate",advanced:"Advanced",lessons:"lessons",progress:"Progress",recent:"Recent activity",daily:"Daily challenge",
+rec:"Recommended courses",weekly:"Weekly challenge",history:"Competition history",rank:"Rankings",badges:"Badges",achievements:"Achievements",demo:"DEMO — rule-based replies. No real AI is connected yet.",
+ask:"Ask about a concept, an error or a hint...",send:"Send",back:"Back",markdone:"Mark complete",done:"Completed",resetall:"Reset my data",challengesDone:"Challenges completed",
+tests:"tests passed",players:"Players",xpTotal:"Total XP",join:"Join this week"},
+fr:{home:"Accueil",courses:"Cours",challenges:"Défis",compete:"Compétition",leaderboard:"Classement",tutor:"Tuteur IA",profile:"Profil",dashboard:"Tableau de bord",
+hero:"Améliore ton code. Domine l’arène.",sub:"Leçons interactives, vrais défis avec tests, XP, badges et compétitions hebdomadaires.",start:"Commencer",explore:"Explorer les défis",
+featured:"Défis à la une",popular:"Cours populaires",top:"Meilleurs joueurs",welcome:"Bon retour",streak:"jours de série",run:"Lancer les tests",reset:"Réinitialiser",solved:"Résolu",open:"Ouvrir",
+search:"Rechercher...",all:"Tous",beginner:"Débutant",intermediate:"Intermédiaire",advanced:"Avancé",lessons:"leçons",progress:"Progression",recent:"Activité récente",daily:"Défi du jour",
+rec:"Cours recommandés",weekly:"Défi hebdomadaire",history:"Historique des compétitions",rank:"Classements",badges:"Badges",achievements:"Succès",demo:"DÉMO — réponses basées sur des règles. Aucune vraie IA n’est connectée.",
+ask:"Pose une question, une erreur ou demande un indice...",send:"Envoyer",back:"Retour",markdone:"Marquer terminé",done:"Terminé",resetall:"Réinitialiser mes données",challengesDone:"Défis réussis",
+tests:"tests réussis",players:"Joueurs",xpTotal:"XP total",join:"Participer cette semaine"},
+ar:{home:"الرئيسية",courses:"الدورات",challenges:"التحديات",compete:"المنافسة",leaderboard:"المتصدرون",tutor:"المعلم الذكي",profile:"الملف",dashboard:"لوحة التحكم",
+hero:"طوّر برمجتك. تفوّق في الحلبة.",sub:"دروس تفاعلية وتحديات حقيقية باختبارات ونقاط خبرة وشارات ومسابقات أسبوعية.",start:"ابدأ الآن",explore:"استكشف التحديات",
+featured:"تحديات مميزة",popular:"دورات شائعة",top:"أفضل اللاعبين",welcome:"مرحبًا بعودتك",streak:"أيام متتالية",run:"شغّل الاختبارات",reset:"إعادة",solved:"تم الحل",open:"فتح",
+search:"بحث...",all:"الكل",beginner:"مبتدئ",intermediate:"متوسط",advanced:"متقدم",lessons:"دروس",progress:"التقدم",recent:"النشاط الأخير",daily:"تحدي اليوم",
+rec:"دورات مقترحة",weekly:"تحدي الأسبوع",history:"سجل المسابقات",rank:"الترتيب",badges:"الشارات",achievements:"الإنجازات",demo:"نسخة تجريبية — ردود بقواعد بسيطة. لا يوجد ذكاء اصطناعي حقيقي بعد.",
+ask:"اسأل عن مفهوم أو خطأ أو تلميح...",send:"إرسال",back:"رجوع",markdone:"تحديد كمكتمل",done:"مكتمل",resetall:"مسح بياناتي",challengesDone:"التحديات المنجزة",
+tests:"اختبارات ناجحة",players:"لاعبون",xpTotal:"إجمالي الخبرة",join:"شارك هذا الأسبوع"}};
+const CH=[
+{id:1,t:"Add Two Numbers",lv:"beginner",xp:50,fn:"add",d:"Return the sum of a and b.",s:"function add(a, b) {\n  // your code\n}",tests:[[[1,2],3],[[-1,1],0],[[10,5],15]],hint:"Use the + operator and return the result."},
+{id:2,t:"Reverse a String",lv:"beginner",xp:60,fn:"reverse",d:"Return the string reversed.",s:"function reverse(str) {\n  \n}",tests:[[["abc"],"cba"],[[""],""],[["arena"],"anera"]],hint:"Strings can be split into arrays, reversed, then joined."},
+{id:3,t:"FizzBuzz Mini",lv:"intermediate",xp:120,fn:"fizz",d:"Return 'Fizz' if n%3==0, 'Buzz' if n%5==0, 'FizzBuzz' if both, else the number as a string.",s:"function fizz(n) {\n  \n}",tests:[[[3],"Fizz"],[[5],"Buzz"],[[15],"FizzBuzz"],[[7],"7"]],hint:"Check divisibility by 15 first."},
+{id:4,t:"Palindrome Check",lv:"intermediate",xp:140,fn:"isPal",d:"Return true if the string reads the same both ways (ignore case).",s:"function isPal(s) {\n  \n}",tests:[[["Level"],true],[["code"],false],[["Radar"],true]],hint:"Normalize with toLowerCase(), then compare with its reverse."},
+{id:5,t:"Fibonacci",lv:"intermediate",xp:150,fn:"fib",d:"Return the n-th Fibonacci number (fib(0)=0, fib(1)=1).",s:"function fib(n) {\n  \n}",tests:[[[0],0],[[1],1],[[10],55],[[20],6765]],hint:"Keep two variables and loop n times."},
+{id:6,t:"Two Sum",lv:"advanced",xp:300,fn:"twoSum",d:"Return the indices [i, j] (i<j) of two numbers adding up to target.",s:"function twoSum(nums, target) {\n  \n}",tests:[[[[2,7,11,15],9],[0,1]],[[[3,2,4],6],[1,2]],[[[1,5,3,8],11],[2,3]]],hint:"A Map from value to index gives O(n)."},
+{id:7,t:"Find the Maximum",lv:"beginner",xp:50,fn:"maxOf",d:"Return the largest number in the array (do not use Math.max).",s:"function maxOf(arr) {\n  \n}",tests:[[[[1,5,3]],5],[[[-2,-9]],-2],[[[7]],7]],hint:"Keep a variable `best` and update it in a loop."},
+{id:8,t:"Count Vowels",lv:"beginner",xp:60,fn:"vowels",d:"Count a, e, i, o, u in the string (any case).",s:"function vowels(s) {\n  \n}",tests:[[["hello"],2],[["xyz"],0],[["AEIOU"],5]],hint:"Lowercase first, then test each character with includes()."},
+{id:9,t:"Factorial",lv:"beginner",xp:70,fn:"fact",d:"Return n! (0! = 1).",s:"function fact(n) {\n  \n}",tests:[[[5],120],[[0],1],[[3],6]],hint:"Multiply an accumulator by every number from 2 to n."},
+{id:10,t:"Remove Duplicates",lv:"intermediate",xp:130,fn:"unique",d:"Return a new array without duplicates, keeping first occurrences in order.",s:"function unique(arr) {\n  \n}",tests:[[[[1,2,2,3,1]],[1,2,3]],[[["a","a"]],["a"]],[[[]],[]]],hint:"A Set remembers what you have already seen."},
+{id:11,t:"Title Case",lv:"intermediate",xp:140,fn:"titleCase",d:"Capitalize the first letter of every word.",s:"function titleCase(s) {\n  \n}",tests:[[["hello world"],"Hello World"],[["a b"],"A B"],[["code arena tn"],"Code Arena Tn"]],hint:"split(' '), transform each word, join(' ')."},
+{id:12,t:"Prime Number",lv:"intermediate",xp:150,fn:"isPrime",d:"Return true if n is prime.",s:"function isPrime(n) {\n  \n}",tests:[[[2],true],[[1],false],[[97],true],[[91],false]],hint:"Only test divisors up to the square root of n."},
+{id:13,t:"Deep Flatten",lv:"advanced",xp:280,fn:"flat",d:"Flatten arbitrarily nested arrays into one array (no Array.flat).",s:"function flat(arr) {\n  \n}",tests:[[[[1,[2,[3,[4]]]]],[1,2,3,4]],[[[]],[]],[[[[1],[[2]]]],[1,2]]],hint:"Recursion: if an item is an array, flatten it first."},
+{id:14,t:"Anagram Check",lv:"advanced",xp:260,fn:"isAnagram",d:"Return true if both strings use the same letters (ignore case).",s:"function isAnagram(a, b) {\n  \n}",tests:[[["listen","silent"],true],[["abc","abd"],false],[["Dusty","study"],true]],hint:"Sort the letters of both strings and compare."}];
+const CO=[
+{id:"py",n:"Python",e:"🐍",L:["Variables & types","Input & output","Conditionals","For loops","While loops","Functions","Lists","Dictionaries","Strings","Files & modules"]},
+{id:"html",n:"HTML",e:"🌐",L:["Document structure","Text & headings","Links","Images & media","Lists & tables","Forms","Semantic HTML","Audio & video","Accessibility","Page structure project"]},
+{id:"css",n:"CSS",e:"🎨",L:["Selectors","Colors & typography","Box model","Margins & padding","Flexbox","Grid","Positioning","Transitions","Animations","Responsive design"]},
+{id:"js",n:"JavaScript",e:"⚡",L:["Basics","Variables & types","Operators","Conditionals","Loops","Functions","Arrays","Objects","DOM","Async & promises"]},
+{id:"algo",n:"Algorithms",e:"🧠",L:["Big-O","Linear search","Binary search","Bubble sort","Selection sort","Recursion","Two pointers","Hash maps","Stacks & queues","Problem solving"]}];
+const USERS=[["NeoSfax",4820],["ByteQueen",4310],["TunisCoder",3950],["AlgoAmine",3420],["PixelYasmine",2980],["SahelDev",2410],["LoopLord",1890],["BugHunterTN",1540],["NullPointer",1100]];
+const BADGES=[["🚀","First Steps",s=>s.done.length>=1],["🔥","3-Day Streak",s=>s.streak>=3],["💎","500 XP",s=>s.xp>=500],["🏆","Advanced Solver",s=>s.done.includes(6)],["📚","Course Starter",s=>s.lessons.length>=3]];
+const KEY="codearena.v1";
+const init={xp:0,done:[],lessons:[],streak:0,last:"",log:[],lang:"en",name:"You"};
+const lvl=x=>Math.floor(x/200)+1;
+const LC={beginner:"text-emerald-400",intermediate:"text-yellow-400",advanced:"text-rose-400"};
+function runTests(code,c){return new Promise(ok=>{
+ let w,url;try{
+  const src="onmessage=e=>{const [code,fn,tests]=e.data;try{const f=new Function(code+'\\nreturn typeof '+fn+'===\"function\"?'+fn+':null;')();if(!f)return postMessage({err:'Function '+fn+'() not found'});postMessage({res:tests.map(([a,x])=>{try{const g=f(...a);return{ok:JSON.stringify(g)===JSON.stringify(x),got:JSON.stringify(g)}}catch(er){return{ok:false,got:'Error: '+er.message}}})})}catch(er){postMessage({err:String(er)})}}";
+  url=URL.createObjectURL(new Blob([src]));w=new Worker(url);
+ }catch(e){return ok({err:"Sandbox unavailable in this browser: your code was NOT run."})}
+ const done=r=>{clearTimeout(tm);w.terminate();URL.revokeObjectURL(url);ok(r)};
+ const tm=setTimeout(()=>done({err:"Timeout (2s): possible infinite loop."}),2000);
+ w.onmessage=e=>done(e.data);w.onerror=e=>done({err:e.message||"Runtime error in sandbox"});
+ w.postMessage([code,c.fn,c.tests]);})}
+const Bar=({v})=><div className="h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full grad transition-all duration-700" style={{width:Math.min(100,v)+"%"}}/></div>;
+const Btn=({p,o,...r})=><button {...r} className={(p?"grad glow text-white ":"glass hover:bg-white/10 ")+"px-5 py-2.5 rounded-xl font-semibold transition active:scale-95 "+(r.className||"")}/>;
+
+function AuthPanel({mode,setMode,onClose,onSubmit,busy,error,success}){
+ const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [name,setName]=useState("");
+ return <div className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div className="glass w-full max-w-md p-6 sm:p-8" style={{background:"#11111c"}}>
+   <div className="flex items-center justify-between mb-5"><div><p className="text-xs tracking-widest text-violet-300 font-bold">CODEARENA TN</p><h2 className="text-2xl font-black mt-1">{mode==="signup"?"Create your account":"Welcome back"}</h2></div><button onClick={onClose} className="text-white/50 text-2xl">×</button></div>
+   <p className="text-sm text-white/60 mb-5">{mode==="signup"?"Save your XP, lessons and achievements online.":"Log in to sync your progress across devices."}</p>
+   {mode==="signup"&&<label className="block text-sm mb-3">Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={24} placeholder="Your player name" className="glass block w-full mt-1 px-3 py-3 bg-transparent outline-none"/></label>}
+   <label className="block text-sm mb-3">Email<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="glass block w-full mt-1 px-3 py-3 bg-transparent outline-none"/></label>
+   <label className="block text-sm mb-4">Password<input type="password" autoComplete={mode==="signup"?"new-password":"current-password"} minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters" className="glass block w-full mt-1 px-3 py-3 bg-transparent outline-none"/></label>
+   {error&&<p className="text-sm text-red-300 mb-3">{error}</p>}{success&&<p className="text-sm text-emerald-300 mb-3">{success}</p>}
+   <button disabled={busy||!email||password.length<6||(mode==="signup"&&!name.trim())} onClick={()=>onSubmit({email,password,name})} className="grad w-full rounded-xl py-3 font-bold disabled:opacity-40">{busy?"Please wait…":mode==="signup"?"Create account":"Log in"}</button>
+   <p className="text-sm text-center text-white/60 mt-5">{mode==="signup"?"Already have an account?":"New to CODEARENA TN?"} <button className="text-violet-300 font-semibold" onClick={()=>setMode(mode==="signup"?"login":"signup")}>{mode==="signup"?"Log in":"Sign up"}</button></p>
+   <p className="text-[11px] text-white/35 mt-4 text-center">Use an email you can access. Never share your password.</p>
+  </div></div>
+}
+
+function App(){
+ const [s,setS]=useState(()=>{try{return{...init,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return init}});
+ const [page,setPage]=useState("home");const [cid,setCid]=useState(null);const [menu,setMenu]=useState(false);const [toast,setToast]=useState("");
+ const [authUser,setAuthUser]=useState(null);const [authOpen,setAuthOpen]=useState(false);const [authMode,setAuthMode]=useState("signup");
+ const [authBusy,setAuthBusy]=useState(false);const [authError,setAuthError]=useState("");const [authSuccess,setAuthSuccess]=useState("");const [loadedUser,setLoadedUser]=useState(null);
+ const seen=React.useRef(null);
+ useEffect(()=>{const n=BADGES.filter(b=>b[2](s)).map(b=>b[1]);if(seen.current){const nw=n.filter(x=>!seen.current.includes(x));if(nw.length){setToast("🏅 Badge unlocked: "+nw[0]);setTimeout(()=>setToast(""),3500)}}seen.current=n},[s]);
+ const t=T[s.lang];
+ useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}},[s]);
+ useEffect(()=>{
+  let alive=true;
+  sb.auth.getSession().then(({data})=>{if(alive&&data.session){setAuthUser(data.session.user);}});
+  const {data:{subscription}}=sb.auth.onAuthStateChange((_event,session)=>{if(!alive)return;setAuthUser(session?.user||null);if(!session)setLoadedUser(null);});
+  return()=>{alive=false;subscription.unsubscribe()};
+ },[]);
+ useEffect(()=>{
+  if(!authUser)return;
+  let active=true;
+  (async()=>{
+   const {data,error}=await sb.from("user_progress").select("progress").eq("user_id",authUser.id).maybeSingle();
+   if(!active)return;
+   if(error){console.error("Could not load cloud progress",error);setToast("Cloud sync load failed. Local progress is still available.");}
+   else if(data?.progress){setS(o=>({...o,...data.progress,name:data.progress.name||authUser.user_metadata?.display_name||o.name}));}
+   else if(authUser.user_metadata?.display_name){setS(o=>({...o,name:authUser.user_metadata.display_name}));}
+   setLoadedUser(authUser.id);
+  })();
+  return()=>{active=false};
+ },[authUser?.id]);
+ useEffect(()=>{
+  if(!authUser||loadedUser!==authUser.id)return;
+  const timer=setTimeout(async()=>{
+   const {error}=await sb.from("user_progress").upsert({user_id:authUser.id,progress:s,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+   if(error){console.error("Cloud save failed",error);setToast("Cloud save failed. Check your connection.");}
+  },900);
+  return()=>clearTimeout(timer);
+ },[s,authUser?.id,loadedUser]);
+ const submitAuth=async({email,password,name})=>{
+  setAuthBusy(true);setAuthError("");setAuthSuccess("");
+  try{
+   if(authMode==="signup"){
+    const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name.trim()}}});
+    if(error)throw error;
+    if(data.session){setAuthOpen(false);setToast("Account created. Welcome to the arena!");}
+    else setAuthSuccess("Account created. Check your email to confirm, then log in.");
+   }else{
+    const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
+    setAuthOpen(false);setToast("Logged in. Syncing your progress…");
+   }
+  }catch(e){setAuthError(e.message||"Authentication failed.");}
+  finally{setAuthBusy(false);}
+ };
+ const logout=async()=>{await sb.auth.signOut();setAuthUser(null);setLoadedUser(null);setToast("You are logged out. Local progress remains on this device.");};
+ useEffect(()=>{document.documentElement.dir=s.lang==="ar"?"rtl":"ltr";document.documentElement.lang=s.lang},[s.lang]);
+ const go=(p,id)=>{setPage(p);if(id)setCid(id);setMenu(false);window.scrollTo(0,0)};
+ const gain=(xp,msg,extra={})=>{setToast("+"+xp+" XP — "+msg);setTimeout(()=>setToast(""),3000);setS(o=>{const d=new Date().toDateString();let st=o.streak;
+  if(o.last!==d){st=(o.last&&(new Date(d)-new Date(o.last))<=864e5*1.5)?o.streak+1:1}
+  return{...o,...extra,xp:o.xp+xp,streak:st,last:d,log:[{m:msg,x:xp}].concat(o.log).slice(0,8)}})};
+ const solve=c=>{if(!s.done.includes(c.id))gain(c.xp,"Solved: "+c.t,{done:[...s.done,c.id]})};
+ const toggleLesson=(k)=>{if(s.lessons.includes(k))return;gain(10,"Lesson: "+k.split(":")[1],{lessons:[...s.lessons,k]})};
+ const cp=id=>{const c=CO.find(x=>x.id===id);return Math.round(100*c.L.filter(l=>s.lessons.includes(id+":"+l)).length/c.L.length)};
+ const board=[...USERS.map(u=>({n:u[0],xp:u[1]})),{n:s.name,xp:s.xp,me:1}].sort((a,b)=>b.xp-a.xp);
+ const P={s,t,go,solve,toggleLesson,cp,board,gain,authUser};
+ const nav=["home","dashboard","courses","challenges","compete","leaderboard","tutor","profile"];
+ return <div className="min-h-screen relative overflow-hidden">
+  <div className="pointer-events-none fixed inset-0" style={{background:"radial-gradient(600px 400px at 15% 0%,rgba(139,61,255,.22),transparent),radial-gradient(500px 400px at 90% 20%,rgba(45,125,255,.18),transparent)"}}/>
+  <header className="sticky top-0 z-30 glass rounded-none border-x-0 border-t-0" style={{paddingTop:"env(safe-area-inset-top,0px)"}}>
+   <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
+    <button onClick={()=>go("home")} className="font-black text-xl tracking-tight"><span className="gtext">CODEARENA</span> <span className="text-white/70">TN</span></button>
+    <nav className="hidden lg:flex gap-1 flex-1 justify-center">{nav.map(n=><button key={n} onClick={()=>go(n)} className={"px-3 py-1.5 rounded-lg text-sm transition "+(page===n?"grad text-white":"text-white/70 hover:bg-white/10")}>{t[n]}</button>)}</nav>
+    <div className="flex-1 lg:flex-none"/>
+    <span className="hidden sm:block text-sm text-white/70">⭐ {s.xp} XP · Lv {lvl(s.xp)}</span>
+    {authUser?<button onClick={logout} className="glass px-3 py-2 text-xs font-semibold">{authUser.user_metadata?.display_name||authUser.email?.split("@")[0]} · Log out</button>:<button onClick={()=>{setAuthMode("login");setAuthError("");setAuthSuccess("");setAuthOpen(true)}} className="grad px-3 py-2 rounded-lg text-xs font-bold">Log in</button>}
+    <select value={s.lang} onChange={e=>setS({...s,lang:e.target.value})} className="bg-[#14141f] border border-white/10 rounded-lg px-2 py-1.5 text-sm">
+     <option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select>
+    <button className="lg:hidden text-2xl" aria-label="menu" onClick={()=>setMenu(!menu)}>{menu?"✕":"☰"}</button>
+   </div>
+   {menu&&<div className="lg:hidden px-4 pb-4 grid grid-cols-2 gap-2 fade">{nav.map(n=><button key={n} onClick={()=>go(n)} className="glass py-2.5 text-sm">{t[n]}</button>)}</div>}
+  </header>
+  {toast&&<div className="fixed bottom-6 inset-x-0 mx-auto w-fit max-w-[90vw] z-50 glass glow px-5 py-3 text-sm fade" style={{background:"#14141f"}}>🎉 {toast}</div>}
+  <main className="relative max-w-7xl mx-auto px-4 py-8 fade" key={page+cid+s.lang}>
+   {page==="home"&&<Home {...P}/>}{page==="dashboard"&&<Dash {...P}/>}{page==="courses"&&<Courses {...P}/>}
+   {page==="challenges"&&<Challenges {...P}/>}{page==="challenge"&&<Challenge {...P} c={CH.find(x=>x.id===cid)}/>}
+   {page==="compete"&&<Compete {...P}/>}{page==="leaderboard"&&<Board {...P}/>}{page==="tutor"&&<Tutor {...P}/>}{page==="profile"&&<Profile {...P} setS={setS}/>}
+  </main>
+  {authOpen&&<AuthPanel mode={authMode} setMode={m=>{setAuthMode(m);setAuthError("");setAuthSuccess("")}} onClose={()=>setAuthOpen(false)} onSubmit={submitAuth} busy={authBusy} error={authError} success={authSuccess}/>}
+  <footer className="relative text-center text-xs text-white/40 py-8">LEARN. CODE. COMPETE. · CODEARENA TN · {authUser?"Cloud sync enabled for your account.":"Demo mode — progress is saved locally until you log in."}</footer>
+ </div>}
+
+const ChCard=({c,s,t,go})=><div className="glass card p-5 flex flex-col gap-3">
+ <div className="flex justify-between text-xs"><span className={LC[c.lv]+" font-bold uppercase"}>● {t[c.lv]}</span><span className="text-yellow-300">+{c.xp} XP</span></div>
+ <h3 className="font-bold text-lg">{c.t}</h3><p className="text-sm text-white/60 flex-1">{c.d}</p>
+ <Btn p={!s.done.includes(c.id)} onClick={()=>go("challenge",c.id)}>{s.done.includes(c.id)?"✓ "+t.solved:t.open}</Btn></div>;
+const CoCard=({c,cp,t,go})=><div className="glass card p-5 cursor-pointer" onClick={()=>go("courses")}>
+ <div className="text-3xl mb-2">{c.e}</div><h3 className="font-bold">{c.n}</h3><p className="text-xs text-white/50 mb-3">{c.L.length} {t.lessons}</p><Bar v={cp(c.id)}/><p className="text-xs mt-1 text-white/50">{cp(c.id)}%</p></div>;
+const Stat=({v,l})=><div className="glass p-4 text-center"><div className="text-2xl font-black gtext">{v}</div><div className="text-xs text-white/50">{l}</div></div>;
+const H=({children})=><h2 className="text-2xl font-bold mb-5">{children}</h2>;
+const Rows=({rows,t,short})=><div className="glass divide-y divide-white/5">{rows.slice(0,short?5:99).map((u,i)=><div key={u.n} className={"flex items-center gap-3 px-4 py-3 "+(u.me?"bg-violet-500/15":"")}>
+ <span className="w-7 text-white/50 font-bold">{i<3?["🥇","🥈","🥉"][i]:i+1}</span><span className="w-9 h-9 rounded-full grad flex items-center justify-center font-bold">{u.n[0]}</span>
+ <span className="flex-1 font-medium">{u.n} <span className="text-[10px] ms-2 px-1.5 py-0.5 rounded bg-white/10 text-white/50">{u.me?("YOU" ):"DEMO"}</span></span><span className="text-xs text-white/50">Lv {lvl(u.xp)}</span><span className="text-yellow-300 font-semibold w-20 text-end">{u.xp} XP</span></div>)}</div>;
+
+function Home({t,go,s,cp,board}){return <div className="space-y-14">
+ <section className="text-center py-10 md:py-20 max-w-3xl mx-auto">
+  <span className="glass px-4 py-1.5 text-xs inline-block mb-6">LEARN. CODE. COMPETE.</span>
+  <h1 className="text-4xl md:text-6xl font-black leading-tight mb-5 gtext">{t.hero}</h1>
+  <p className="text-white/60 md:text-lg mb-8">{t.sub}</p>
+  <div className="flex gap-3 justify-center flex-wrap"><Btn p onClick={()=>go("courses")}>{t.start}</Btn><Btn onClick={()=>go("challenges")}>{t.explore}</Btn></div></section>
+ <section className="grid grid-cols-2 md:grid-cols-4 gap-4"><Stat v="12.4K" l={t.players}/><Stat v={CH.length} l={t.challenges}/><Stat v={CO.length} l={t.courses}/><Stat v="1.2M" l={t.xpTotal}/></section>
+ <section><H>{t.featured}</H><div className="grid md:grid-cols-3 gap-4">{CH.slice(2,5).map(c=><ChCard key={c.id} {...{c,s,t,go}}/>)}</div></section>
+ <section><H>{t.popular}</H><div className="grid grid-cols-2 md:grid-cols-5 gap-4">{CO.map(c=><CoCard key={c.id} {...{c,cp,t,go}}/>)}</div></section>
+ <section><H>{t.top}</H><Rows rows={board} t={t} short/></section></div>}
+
+function Dash({s,t,go,cp,gain}){
+ const dc=CH[new Date().getDate()%CH.length];const nx=lvl(s.xp)*200;
+ return <div className="space-y-8"><h1 className="text-3xl font-black">{t.welcome}, <span className="gtext">{s.name}</span> 👋</h1>
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-4"><Stat v={s.xp} l="XP"/><Stat v={"Lv "+lvl(s.xp)} l={t.profile}/><Stat v={"🔥 "+s.streak} l={t.streak}/><Stat v={s.done.length+"/"+CH.length} l={t.challengesDone}/></div>
+ <div className="glass p-5"><div className="flex justify-between text-sm mb-2"><span>Level {lvl(s.xp)} → {lvl(s.xp)+1}</span><span>{s.xp}/{nx} XP</span></div><Bar v={(s.xp%200)/2}/></div>
+ <div className="grid md:grid-cols-2 gap-6">
+  <div className="glass p-5"><h3 className="font-bold mb-4">{t.progress}</h3><div className="space-y-3">{CO.map(c=><div key={c.id}><div className="flex justify-between text-xs mb-1"><span>{c.n}</span><span>{cp(c.id)}%</span></div><Bar v={cp(c.id)}/></div>)}</div></div>
+  <div className="space-y-6"><div className="glass p-5 glow"><h3 className="font-bold mb-2">⚡ {t.daily}</h3><p className="text-sm text-white/70 mb-3">{dc.t} · +{dc.xp} XP</p><Btn p onClick={()=>go("challenge",dc.id)}>{t.open}</Btn></div>
+  <div className="glass p-5"><h3 className="font-bold mb-3">{t.recent}</h3>{s.log.length?s.log.map((l,i)=><div key={i} className="flex justify-between text-sm py-1"><span>{l.m}</span><span className="text-yellow-300">+{l.x}</span></div>):<p className="text-sm text-white/40">—</p>}</div></div></div>
+ <section><H>{t.rec}</H><div className="grid grid-cols-2 md:grid-cols-4 gap-4">{CO.filter(c=>cp(c.id)<100).slice(0,4).map(c=><CoCard key={c.id} {...{c,cp,t,go}}/>)}</div></section></div>}
+
+const LES={
+"py:Variables & types":{d:"A variable is a named place to store a value. Python figures out the type from the value you assign.",code:"name = 'Maya'\\nage = 16\\nscore = 12.5\\nactive = True",q:"Which type stores whole numbers?",opts:["int", "str", "bool"],ans:"int",ex:"Create variables for your name and age, then print them."},
+"py:Input & output":{d:"Use print() to display information and input() to read text typed by the user. Convert input when you need a number.",code:"name = input('Name: ')\\nage = int(input('Age: '))\\nprint(name, age)",q:"What does input() return by default?",opts:["A string", "An integer", "A Boolean"],ans:"A string",ex:"Ask for two numbers and print their sum."},
+"py:Conditionals":{d:"if, elif and else let a program choose which instructions to run based on conditions.",code:"score = 75\\nif score >= 50:\\n    print('Pass')\\nelse:\\n    print('Try again')",q:"Which keyword handles another condition?",opts:["elif", "repeat", "then"],ans:"elif",ex:"Ask for a number and print whether it is positive, negative or zero."},
+"py:For loops":{d:"A for loop repeats once for each item in a sequence. range(5) produces 0, 1, 2, 3, 4.",code:"for i in range(5):\\n    print(i)",q:"How many values are in range(4)?",opts:["4", "5", "3"],ans:"4",ex:"Print the numbers from 1 to 10."},
+"py:While loops":{d:"A while loop repeats as long as its condition is true. Update the condition inside the loop to avoid an endless loop.",code:"n = 3\\nwhile n > 0:\\n    print(n)\\n    n -= 1",q:"When does a while loop stop?",opts:["When its condition becomes false", "After one iteration always", "When a variable is created"],ans:"When its condition becomes false",ex:"Use a while loop to count from 5 down to 1."},
+"py:Functions":{d:"Functions package reusable instructions. Parameters receive inputs and return sends a result back to the caller.",code:"def add(a, b):\\n    return a + b\\n\\nprint(add(2, 3))",q:"Which keyword defines a Python function?",opts:["def", "function", "fn"],ans:"def",ex:"Write a function that returns the square of a number."},
+"py:Lists":{d:"A list stores an ordered collection. Indexing starts at zero; append() adds an item at the end.",code:"colors = ['red', 'blue']\\ncolors.append('green')\\nprint(colors[0])",q:"What is the first list index?",opts:["0", "1", "-1"],ans:"0",ex:"Create a list of three favorite games and print its last item."},
+"py:Dictionaries":{d:"A dictionary stores key-value pairs. Read a value using its key and add or update entries with assignment.",code:"player = {'name': 'Neo', 'xp': 120}\\nplayer['level'] = 2\\nprint(player['name'])",q:"How do you access a dictionary value?",opts:["By its key", "By its position only", "By using append"],ans:"By its key",ex:"Create a dictionary with title and year, then print the title."},
+"py:Strings":{d:"Strings are text values. You can combine them, slice them and call methods such as lower(), upper() and strip().",code:"word = ' Arena '\\nprint(word.strip().lower())",q:"What does lower() do?",opts:["Converts text to lowercase", "Removes all spaces", "Counts characters"],ans:"Converts text to lowercase",ex:"Ask for a word and print it in uppercase."},
+"py:Files & modules":{d:"Use open() with a context manager to work with files. import makes code from another module available.",code:"with open('notes.txt', 'w') as file:\\n    file.write('Hello')\\nimport math\\nprint(math.sqrt(25))",q:"Why use with open(...)?",opts:["It closes the file automatically", "It deletes the file", "It encrypts the file"],ans:"It closes the file automatically",ex:"Write a short line to a file, then read it back."},
+"html:Document structure":{d:"An HTML document uses doctype, html, head and body. The head stores page information; the body holds visible content.",code:"<!doctype html>\\n<html>\\n<head><title>My page</title></head>\\n<body><h1>Hello</h1></body>\\n</html>",q:"Which element contains visible page content?",opts:["body", "head", "title"],ans:"body",ex:"Create a valid page with a title and one heading."},
+"html:Text & headings":{d:"Use headings h1 to h6 to organize content. Paragraphs use p; strong and em add meaningful emphasis.",code:"<h1>Welcome</h1>\\n<p>Learn to <strong>code</strong>.</p>",q:"Which heading is the highest-level heading?",opts:["h1", "h6", "p"],ans:"h1",ex:"Build a short article with one h1 and two paragraphs."},
+"html:Links":{d:"The anchor element creates a link. Its href attribute identifies the destination.",code:"<a href='https://example.com'>Visit site</a>",q:"Which attribute stores a link destination?",opts:["href", "src", "alt"],ans:"href",ex:"Add a link to a website you use for learning."},
+"html:Images & media":{d:"Use img with src and descriptive alt text. The alt text helps users when an image cannot be seen.",code:"<img src='logo.png' alt='CodeArena logo'>",q:"What is alt used for?",opts:["Text alternative for an image", "Image width", "File format"],ans:"Text alternative for an image",ex:"Add an image and write useful alt text."},
+"html:Lists & tables":{d:"Use ul for unordered lists, ol for ordered lists and li for each item. Tables organize tabular data.",code:"<ul>\\n  <li>HTML</li>\\n  <li>CSS</li>\\n</ul>",q:"Which element represents a list item?",opts:["li", "tr", "td"],ans:"li",ex:"Create an ordered list of five learning goals."},
+"html:Forms":{d:"Forms collect user input. label describes a field; input creates a control; button can submit the form.",code:"<form>\\n  <label for='email'>Email</label>\\n  <input id='email' type='email'>\\n  <button>Send</button>\\n</form>",q:"Which input type is designed for email addresses?",opts:["email", "text", "number"],ans:"email",ex:"Create a form with name and email fields."},
+"html:Semantic HTML":{d:"Semantic elements describe purpose. header, nav, main, section and footer make page structure clearer.",code:"<header>Logo</header>\\n<nav>Links</nav>\\n<main><section>Content</section></main>",q:"Which element should contain the page's main content?",opts:["main", "small", "span"],ans:"main",ex:"Structure a simple page using header, nav, main and footer."},
+"html:Audio & video":{d:"The audio and video elements embed media. Controls can provide built-in playback controls.",code:"<video controls width='320'>\\n  <source src='demo.mp4' type='video/mp4'>\\n</video>",q:"Which attribute displays playback controls?",opts:["controls", "autoplay", "href"],ans:"controls",ex:"Add a video element with controls and a fallback message."},
+"html:Accessibility":{d:"Accessible pages use meaningful labels, alt text, logical headings and keyboard-friendly controls.",code:"<label for='user'>Username</label>\\n<input id='user' name='user'>",q:"Why connect label and input with for/id?",opts:["To identify the field to assistive technology", "To change its color", "To submit automatically"],ans:"To identify the field to assistive technology",ex:"Review a form and ensure every field has a label."},
+"html:Page structure project":{d:"Combine semantic elements, headings, links, images and a form to create a clear page.",code:"<header><h1>My portfolio</h1></header>\\n<main><section><h2>About</h2><p>Hello!</p></section></main>\\n<footer>Contact</footer>",q:"Which element is best for a self-contained major content area?",opts:["section", "br", "meta"],ans:"section",ex:"Create a one-page portfolio with About, Projects and Contact sections."},
+"css:Selectors":{d:"Selectors choose which HTML elements receive styles. A class selector starts with a dot; an id selector starts with #.",code:".card { padding: 16px; }\\n#hero { text-align: center; }",q:"How does a class selector begin?",opts:["A dot", "A hash", "A colon"],ans:"A dot",ex:"Create a .highlight class that makes text bold."},
+"css:Colors & typography":{d:"CSS controls color, font family, size, weight and line height to make text readable and consistent.",code:"body {\\n  color: #222;\\n  font-family: Arial, sans-serif;\\n  line-height: 1.5;\\n}",q:"Which property changes text size?",opts:["font-size", "text-style", "size"],ans:"font-size",ex:"Style a heading with a font size and color."},
+"css:Box model":{d:"Every element is a box made of content, padding, border and margin. box-sizing can make sizing easier to reason about.",code:"* { box-sizing: border-box; }\\n.card { padding: 20px; border: 1px solid; }",q:"Which layer is outside the border?",opts:["margin", "padding", "content"],ans:"margin",ex:"Give a card padding, border and margin."},
+"css:Margins & padding":{d:"Padding is space inside an element's border. Margin is space outside it, separating neighboring elements.",code:".card { padding: 20px; margin: 12px; }",q:"Which property adds space inside the border?",opts:["padding", "margin", "outline"],ans:"padding",ex:"Make two cards separated by 16px."},
+"css:Flexbox":{d:"Flexbox arranges items along a main axis. Use display:flex, justify-content and align-items to align children.",code:".row { display:flex; justify-content:space-between; align-items:center; }",q:"Which property aligns items on the cross axis?",opts:["align-items", "justify-content", "flex-wrap"],ans:"align-items",ex:"Build a navigation row with a logo and three links."},
+"css:Grid":{d:"CSS Grid creates rows and columns. grid-template-columns defines the column tracks.",code:".grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }",q:"Which property defines grid columns?",opts:["grid-template-columns", "flex-direction", "column-gap-only"],ans:"grid-template-columns",ex:"Create a two-column layout that has a gap."},
+"css:Positioning":{d:"Position values include static, relative, absolute, fixed and sticky. Absolute positioning uses a positioned ancestor when available.",code:".parent { position:relative; }\\n.badge { position:absolute; top:8px; right:8px; }",q:"Which position value keeps an item attached to the viewport?",opts:["fixed", "static", "relative"],ans:"fixed",ex:"Place a small badge in the top-right corner of a card."},
+"css:Transitions":{d:"Transitions animate a property change over time. Specify the property and duration for a smooth effect.",code:".button { transition: transform .2s ease; }\\n.button:hover { transform: translateY(-2px); }",q:"Which property sets transition duration?",opts:["transition-duration", "animation-name", "delay-only"],ans:"transition-duration",ex:"Add a smooth hover effect to a button."},
+"css:Animations":{d:"@keyframes defines animation stages. animation-name and animation-duration apply the animation to an element.",code:"@keyframes pulse { from { opacity:.5; } to { opacity:1; } }\\n.notice { animation:pulse 1s infinite alternate; }",q:"Where are animation stages defined?",opts:["@keyframes", "@frames", "@motion"],ans:"@keyframes",ex:"Create a simple fade animation using opacity."},
+"css:Responsive design":{d:"Media queries apply styles at selected viewport widths. Flexible layouts and relative units help pages adapt.",code:".cards { display:grid; grid-template-columns:1fr 1fr; }\\n@media (max-width:600px) { .cards { grid-template-columns:1fr; } }",q:"What does a media query respond to?",opts:["Device or viewport conditions", "Only mouse clicks", "HTML tags"],ans:"Device or viewport conditions",ex:"Make a two-column card layout become one column on small screens."},
+"js:Basics":{d:"JavaScript adds behavior to web pages. Statements, expressions and console.log() help you start and inspect values.",code:"const greeting = 'Hello';\\nconsole.log(greeting);",q:"Which command prints a value to the console?",opts:["console.log()", "print()", "echo()"],ans:"console.log()",ex:"Create a variable and print it."},
+"js:Variables & types":{d:"Use const by default and let when reassignment is needed. Common types include number, string, boolean, object and undefined.",code:"const user = 'Maya';\\nlet points = 10;\\npoints += 5;",q:"Which keyword declares a reassignable variable?",opts:["let", "const", "fixed"],ans:"let",ex:"Store a name in const and a score in let."},
+"js:Operators":{d:"Operators perform arithmetic, comparisons and logical combinations. === checks equality without type coercion.",code:"const total = 4 + 3;\\nconst passed = total >= 5;\\nconst ready = passed && true;",q:"Which operator checks strict equality?",opts:["===", "=", "=="],ans:"===",ex:"Compare two values with === and print the result."},
+"js:Conditionals":{d:"if and else run different blocks depending on a Boolean condition. else if handles additional cases.",code:"const age = 18;\\nif (age >= 18) console.log('Adult');\\nelse console.log('Minor');",q:"What kind of value does an if condition evaluate?",opts:["A Boolean condition", "An HTML element", "A CSS selector"],ans:"A Boolean condition",ex:"Write a condition that checks whether a number is even."},
+"js:Loops":{d:"for and while repeat instructions. Make sure the loop moves toward its stopping condition.",code:"for (let i = 0; i < 3; i++) {\\n  console.log(i);\\n}",q:"How many times does the loop run?",opts:["3", "2", "4"],ans:"3",ex:"Use a for loop to print numbers 1 through 5."},
+"js:Functions":{d:"Functions can accept parameters and return values. Arrow functions provide a concise syntax.",code:"const multiply = (a, b) => a * b;\\nconsole.log(multiply(3, 4));",q:"Which keyword sends a value back from a function?",opts:["return", "break", "yield"],ans:"return",ex:"Write a function that doubles its input."},
+"js:Arrays":{d:"Arrays store ordered values. map transforms items, filter selects items and find returns the first match.",code:"const nums = [1, 2, 3];\\nconst doubled = nums.map(n => n * 2);",q:"Which method transforms every item into a new array?",opts:["map()", "find()", "push()"],ans:"map()",ex:"Use filter() to keep only even numbers."},
+"js:Objects":{d:"Objects group related data in key-value properties. Read properties with dot or bracket notation.",code:"const player = { name:'Neo', xp:100 };\\nconsole.log(player.name);",q:"How do you read the name property here?",opts:["player.name", "player->name", "player(name)"],ans:"player.name",ex:"Create an object with a title and a year."},
+"js:DOM":{d:"The DOM represents the page as objects. querySelector finds an element; textContent changes its text.",code:"const title = document.querySelector('h1');\\ntitle.textContent = 'Welcome';",q:"Which method selects the first matching element?",opts:["querySelector()", "getStyle()", "selectFirst()"],ans:"querySelector()",ex:"Select a button and change its text when clicked."},
+"js:Async & promises":{d:"Promises represent work that may finish later. async functions can use await to pause until a promise settles.",code:"async function load() {\\n  const response = await fetch('/api/data');\\n  return response.json();\\n}",q:"Which keyword waits for a promise inside an async function?",opts:["await", "later", "defer"],ans:"await",ex:"Write an async function that awaits Promise.resolve(5)."},
+"algo:Big-O":{d:"Big-O describes how an algorithm's resource use grows as input size grows. It helps compare approaches at scale.",code:"// One pass through n items: O(n)\\nfor (const item of items) {\\n  console.log(item);\\n}",q:"What is the growth class of one full pass through n items?",opts:["O(n)", "O(1)", "O(n\u00b2)"],ans:"O(n)",ex:"Describe the number of operations in a loop nested inside another loop."},
+"algo:Linear search":{d:"Linear search checks items one by one until it finds the target or reaches the end. It works on unsorted data.",code:"function find(a, x) {\\n  for (let i = 0; i < a.length; i++) if (a[i] === x) return i;\\n  return -1;\\n}",q:"What is the worst-case time complexity?",opts:["O(n)", "O(1)", "O(log n)"],ans:"O(n)",ex:"Write a function that returns the index of a target in an array."},
+"algo:Binary search":{d:"Binary search repeatedly halves a sorted search range. It requires the input to be sorted.",code:"let lo = 0, hi = a.length - 1;\\nwhile (lo <= hi) {\\n  const mid = Math.floor((lo + hi) / 2);\\n  // compare a[mid] with target\\n  break;\\n}",q:"What must be true before binary search is used?",opts:["The data is sorted", "The data has no numbers", "The array length is odd"],ans:"The data is sorted",ex:"Explain why binary search discards half the range each step."},
+"algo:Bubble sort":{d:"Bubble sort repeatedly compares adjacent values and swaps them when they are in the wrong order.",code:"for (let i = 0; i < a.length; i++) {\\n  for (let j = 0; j < a.length - 1 - i; j++) {\\n    if (a[j] > a[j+1]) [a[j],a[j+1]] = [a[j+1],a[j]];\\n  }\\n}",q:"What does one full pass move toward the end?",opts:["A largest remaining value", "The smallest value only", "The middle value"],ans:"A largest remaining value",ex:"Trace one pass of bubble sort on [3, 1, 2]."},
+"algo:Selection sort":{d:"Selection sort finds the smallest remaining item and swaps it into the next position.",code:"for (let i = 0; i < a.length; i++) {\\n  let m = i;\\n  for (let j = i+1; j < a.length; j++) if (a[j] < a[m]) m = j;\\n  [a[i], a[m]] = [a[m], a[i]];\\n}",q:"What does each outer pass select?",opts:["The smallest remaining item", "A random item", "The largest item only"],ans:"The smallest remaining item",ex:"Show the array after the first selection-sort pass."},
+"algo:Recursion":{d:"A recursive function calls itself on a smaller problem. A base case stops the calls.",code:"function factorial(n) {\\n  if (n <= 1) return 1;\\n  return n * factorial(n - 1);\\n}",q:"What prevents recursion from continuing forever?",opts:["A base case", "A global variable", "A console log"],ans:"A base case",ex:"Write a recursive countdown with a base case at zero."},
+"algo:Two pointers":{d:"The two-pointer pattern uses two indices to scan data efficiently, often from opposite ends or at different speeds.",code:"let left = 0, right = a.length - 1;\\nwhile (left < right) {\\n  // inspect a[left] and a[right]\\n  left++; right--;\\n}",q:"Where can two pointers begin in an opposite-ends scan?",opts:["At the first and last positions", "Both at the middle", "Outside the array"],ans:"At the first and last positions",ex:"Use two pointers to check whether a string is a palindrome."},
+"algo:Hash maps":{d:"A hash map stores key-value pairs and usually provides fast average lookup. It is useful for counting and remembering seen values.",code:"const counts = new Map();\\nfor (const x of items) counts.set(x, (counts.get(x) || 0) + 1);",q:"What is a common use for a hash map?",opts:["Fast lookup by key", "Sorting by itself", "Drawing graphics"],ans:"Fast lookup by key",ex:"Count how many times each number appears in an array."},
+"algo:Stacks & queues":{d:"A stack is last-in, first-out. A queue is first-in, first-out. They model different processing orders.",code:"const stack = [];\\nstack.push('A');\\nconst last = stack.pop();",q:"Which structure is LIFO?",opts:["Stack", "Queue", "Graph"],ans:"Stack",ex:"Give an everyday example of a queue and a stack."},
+"algo:Problem solving":{d:"Solve problems by clarifying inputs and outputs, trying small examples, choosing a strategy, then testing edge cases.",code:"// 1. Understand\\n// 2. Plan\\n// 3. Implement\\n// 4. Test edge cases",q:"Which is a useful early step?",opts:["Clarify inputs and expected outputs", "Start typing without a plan", "Ignore edge cases"],ans:"Clarify inputs and expected outputs",ex:"Write three edge cases for a function that finds a maximum."},
+};
+function Lesson({c,i,setOi,s,t,toggleLesson}){
+ const l=c.L[i],k=c.id+":"+l,d=LES[k],dn=s.lessons.includes(k);
+ const [choice,setChoice]=useState("");
+ const [checked,setChecked]=useState(false);
+ useEffect(()=>{setChoice("");setChecked(false)},[k]);
+ return <div className="glass p-5 mt-6 fade" style={{borderColor:"rgba(139,61,255,.5)"}}>
+  <div className="flex justify-between gap-3"><h4 className="font-bold text-lg">{i+1}. {l}</h4><button aria-label="close" onClick={()=>setOi(null)}>✕</button></div>
+  {d?<><p className="text-white/75 my-3">{d.d}</p>
+   <h5 className="text-xs uppercase tracking-wider text-violet-300 mb-2">Example</h5>
+   <pre dir="ltr" className="bg-[#0d0d16] rounded-xl p-4 text-sm font-mono text-emerald-200 overflow-x-auto">{d.code}</pre>
+   <div className="glass p-4 mt-4"><h5 className="font-bold mb-2">Quick quiz</h5><p className="text-sm mb-3">{d.q}</p>
+    <div className="grid gap-2">{d.opts.map(o=><button key={o} onClick={()=>{setChoice(o);setChecked(false)}} className={"text-start rounded-lg px-3 py-2 text-sm border "+(choice===o?"border-violet-400 bg-violet-500/15":"border-white/10 bg-white/5")}>{o}</button>)}</div>
+    <Btn p disabled={!choice} className="mt-3" onClick={()=>setChecked(true)}>Check answer</Btn>
+    {checked&&<p className={"text-sm mt-2 "+(choice===d.ans?"text-emerald-400":"text-rose-400")}>{choice===d.ans?"✓ Correct!":"Not quite. Try again — review the explanation."}</p>}
+   </div>
+   <div className="mt-4"><h5 className="font-bold text-sm mb-1">Practice task</h5><p className="text-sm text-white/70">{d.ex}</p></div>
+  </>:<p className="text-white/40 my-4">Lesson content coming soon.</p>}
+  <div className="flex gap-2 mt-5 flex-wrap"><Btn disabled={i===0} onClick={()=>setOi(i-1)}>← {t.back}</Btn><Btn p={!dn} disabled={dn||!d} onClick={()=>toggleLesson(k)}>{dn?t.done:t.markdone}</Btn><Btn disabled={i===c.L.length-1} onClick={()=>setOi(i+1)}>Next →</Btn></div>
+ </div>}
+function Courses({s,t,cp,toggleLesson}){const [sel,setSel]=useState("py");const [oi,setOi]=useState(null);const c=CO.find(x=>x.id===sel);
+ return <div><H>{t.courses}</H><div className="flex gap-2 flex-wrap mb-6">{CO.map(x=><button key={x.id} onClick={()=>{setSel(x.id);setOi(null)}} className={"px-4 py-2 rounded-xl text-sm "+(sel===x.id?"grad text-white":"glass")}>{x.e} {x.n}</button>)}</div>
+ <div className="glass p-6"><div className="flex justify-between mb-3"><h3 className="text-xl font-bold">{c.e} {c.n}</h3><span className="text-sm text-white/60">{cp(c.id)}%</span></div><Bar v={cp(c.id)}/>
+ {oi!==null&&<Lesson {...{c,i:oi,setOi,s,t,toggleLesson}}/>}<div className="mt-6 space-y-2">{c.L.map((l,i)=>{const k=c.id+":"+l,d=s.lessons.includes(k);return <div key={k} className="flex items-center gap-3 glass px-4 py-3">
+  <span className={"w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold "+(d?"bg-emerald-500/30 text-emerald-300":"bg-white/10")}>{d?"✓":i+1}</span>
+  <button onClick={()=>setOi(i)} className="flex-1 text-start hover:text-violet-300">{l} →</button><span className="text-xs text-yellow-300">+10 XP</span>
+  <Btn p={!d} disabled={d} onClick={()=>toggleLesson(k)} className="!py-1.5 text-sm">{d?t.done:t.markdone}</Btn></div>})}</div></div></div>}
+
+function Challenges({s,t,go}){const [q,setQ]=useState("");const [f,setF]=useState("all");
+ const list=CH.filter(c=>(f==="all"||c.lv===f)&&c.t.toLowerCase().includes(q.toLowerCase()));
+ return <div><H>{t.challenges}</H><div className="flex flex-col md:flex-row gap-3 mb-6">
+  <input value={q} onChange={e=>setQ(e.target.value)} placeholder={t.search} className="glass px-4 py-2.5 flex-1 bg-transparent outline-none focus:border-violet-500"/>
+  <div className="flex gap-2 flex-wrap">{["all","beginner","intermediate","advanced"].map(x=><button key={x} onClick={()=>setF(x)} className={"px-4 py-2 rounded-xl text-sm "+(f===x?"grad text-white":"glass")}>{t[x]}</button>)}</div></div>
+ <div className="grid md:grid-cols-3 gap-4">{list.map(c=><ChCard key={c.id} {...{c,s,t,go}}/>)}</div>{!list.length&&<div className="glass p-10 text-center text-white/50">🔍 No challenges match your search.</div>}</div>}
+
+function Challenge({c,s,t,go,solve}){
+ const sk="code."+c.id;const [code,setCode]=useState(()=>{try{return localStorage.getItem(sk)||c.s}catch(e){return c.s}});
+ const [out,setOut]=useState(null);const [hint,setHint]=useState(false);const [busy,setBusy]=useState(false);
+ useEffect(()=>{try{localStorage.setItem(sk,code)}catch(e){}},[code]);
+ const run=async()=>{setBusy(true);const r=await runTests(code,c);setBusy(false);if(r.res){r.got=r.res.map(x=>x.got);r.res=r.res.map(x=>x.ok)}setOut(r);if(r.res&&r.res.every(Boolean))solve(c)};
+ return <div><button onClick={()=>go("challenges")} className="text-sm text-white/60 mb-4">← {t.back}</button>
+ <div className="grid lg:grid-cols-5 gap-6"><div className="lg:col-span-2 glass p-6 space-y-4">
+  <span className={LC[c.lv]+" text-xs font-bold uppercase"}>● {t[c.lv]} · +{c.xp} XP</span><h1 className="text-2xl font-black">{c.t}</h1>
+  <p className="text-white/70">{c.d}</p><p className="text-xs text-white/40">JavaScript · function {c.fn}()</p>
+  <Btn onClick={()=>setHint(!hint)}>💡 Hint</Btn>{hint&&<p className="text-sm text-violet-300 fade">{c.hint}</p>}
+  {s.done.includes(c.id)&&<p className="text-emerald-400 font-semibold">✓ {t.solved}</p>}</div>
+ <div className="lg:col-span-3 space-y-4"><div className="glass overflow-hidden"><div className="px-4 py-2 text-xs text-white/50 border-b border-white/10 flex gap-1.5"><i className="w-2.5 h-2.5 rounded-full bg-rose-400"/><i className="w-2.5 h-2.5 rounded-full bg-yellow-400"/><i className="w-2.5 h-2.5 rounded-full bg-emerald-400"/><span className="ms-2">solution.js</span></div>
+  <textarea dir="ltr" spellCheck={false} value={code} onChange={e=>setCode(e.target.value)} onKeyDown={e=>{if(e.key==="Tab"){e.preventDefault();const a=e.target.selectionStart;setCode(code.slice(0,a)+"  "+code.slice(e.target.selectionEnd));setTimeout(()=>e.target.setSelectionRange(a+2,a+2))}}}
+  className="w-full h-72 bg-[#0d0d16] p-4 font-mono text-sm text-emerald-200 outline-none resize-y"/></div>
+  <div className="flex gap-3"><Btn p disabled={busy} onClick={run}>{busy?"⏳ Running…":"▶ "+t.run}</Btn><Btn onClick={()=>{setCode(c.s);setOut(null)}}>{t.reset}</Btn></div>
+  {out&&<div className="glass p-4 fade space-y-1 font-mono text-sm">{out.err?<p className="text-rose-400">{out.err}</p>:<>
+   {out.res.map((ok,i)=><p key={i} className={ok?"text-emerald-400":"text-rose-400"}>{ok?"✓":"✗"} Test {i+1}: {c.fn}({c.tests[i][0].map(a=>JSON.stringify(a)).join(", ")}) → expected {JSON.stringify(c.tests[i][1])}{!ok&&" — got "+out.got[i]}</p>)}
+   <p className="pt-2 font-sans font-bold">{out.res.filter(Boolean).length}/{out.res.length} {t.tests}{out.res.every(Boolean)?" 🎉":""}</p></>}</div>}
+  <p className="text-xs text-white/40">Code runs only in your browser (demo checker).</p></div></div></div>}
+
+function Compete({s,t,go,board}){const w=CH[5];
+ const hist=[["Week 49","NeoSfax",300],["Week 48","ByteQueen",250],["Week 47","TunisCoder",280],["Week 46","AlgoAmine",220]];
+ return <div className="space-y-8"><H>{t.compete}</H>
+ <div className="glass glow p-6 md:p-8 flex flex-col md:flex-row gap-4 md:items-center justify-between"><div><span className="text-xs text-violet-300 font-bold">🏁 {t.weekly} · ends Sunday</span>
+  <h2 className="text-2xl font-black my-2">{w.t}</h2><p className="text-white/60 text-sm">{w.d} · +{w.xp} XP</p></div><Btn p onClick={()=>go("challenge",w.id)}>{t.join}</Btn></div>
+ <div className="grid md:grid-cols-2 gap-6"><div><h3 className="font-bold mb-3">{t.rank}</h3><Rows rows={board} t={t} short/></div>
+  <div><h3 className="font-bold mb-3">{t.history}</h3><div className="glass divide-y divide-white/5">{hist.map(h=><div key={h[0]} className="flex justify-between px-4 py-3 text-sm"><span className="text-white/50">{h[0]}</span><span>🏆 {h[1]}</span><span className="text-yellow-300">{h[2]} XP</span></div>)}</div></div></div></div>}
+
+function Board({s,t,board}){return <div><H>{t.leaderboard}</H><p className="text-xs text-yellow-300 glass px-3 py-2 mb-4">⚠ DEMO players are fictional. Your score is stored only in this browser; real rankings need accounts and a database.</p><Rows rows={board} t={t}/>
+ <h3 className="font-bold mt-8 mb-3">{t.badges}</h3><div className="flex gap-3 flex-wrap">{BADGES.map(b=><div key={b[1]} className={"glass px-4 py-3 text-sm "+(b[2](s)?"":"opacity-35")}>{b[0]} {b[1]}</div>)}</div></div>}
+
+function Tutor({t,authUser}){
+ const [m,setM]=useState([{r:"ai",x:"Hi! I’m the CODEARENA tutor. Ask about programming concepts, a coding challenge, or an error message."}]);
+ const [v,setV]=useState("");const [busy,setBusy]=useState(false);const [err,setErr]=useState("");
+ const send=async()=>{
+  const q=v.trim();if(!q||busy)return;
+  if(!authUser){setErr("Log in to use the AI tutor.");return;}
+  if(q.length>2000){setErr("Please keep each question under 2,000 characters.");return;}
+  const next=[...m,{r:"me",x:q}].slice(-13);setM(next);setV("");setBusy(true);setErr("");
+  try{
+   const {data,error}=await sb.functions.invoke("ai-tutor",{body:{messages:next.slice(-12).map(x=>({role:x.r==="me"?"user":"assistant",content:x.x}))}});
+   if(error)throw error;
+   if(!data?.reply)throw new Error("The tutor returned an empty reply.");
+   setM(o=>[...o,{r:"ai",x:data.reply}].slice(-14));
+  }catch(e){setErr("AI tutor is not connected yet, or the request failed. Please try again later.");}
+  finally{setBusy(false);}
+ };
+ return <div className="max-w-3xl mx-auto"><H>🤖 {t.tutor}</H><p className="text-xs text-sky-200 glass px-3 py-2 mb-4">AI tutor: questions are sent to the configured AI provider. Don’t include passwords or personal information. Sign in is required.</p>
+ <div className="glass p-4 h-96 overflow-y-auto space-y-3 mb-3">{m.map((x,i)=><div key={i} className={"flex "+(x.r==="me"?"justify-end":"")}><div className={"max-w-[80%] px-4 py-2.5 rounded-2xl text-sm whitespace-pre-wrap "+(x.r==="me"?"grad":"bg-white/10")}>{x.x}</div></div>)}{busy&&<div className="text-xs text-white/50">Thinking…</div>}</div>
+ {err&&<p role="alert" className="text-sm text-amber-300 mb-2">{err}</p>}
+ <div className="flex gap-2"><input maxLength={2000} value={v} onChange={e=>setV(e.target.value)} onKeyDown={e=>e.key==="Enter"&&!e.shiftKey&&send()} placeholder={t.ask} className="glass flex-1 px-4 py-2.5 bg-transparent outline-none"/><Btn p onClick={send} disabled={busy||!v.trim()}>{busy?"…":t.send}</Btn></div></div>}
+
+function Profile({s,setS,t,cp}){
+ return <div className="space-y-8"><div className="glass p-6 flex flex-col sm:flex-row items-center gap-6"><div className="w-24 h-24 rounded-full grad glow flex items-center justify-center text-4xl font-black">{s.name[0]}</div>
+  <div className="flex-1 w-full text-center sm:text-start"><input value={s.name} maxLength={16} onChange={e=>setS({...s,name:e.target.value||"You"})} className="bg-transparent text-2xl font-black outline-none border-b border-white/10 focus:border-violet-500"/>
+  <p className="text-white/60 text-sm mt-1">Level {lvl(s.xp)} · {s.xp} XP · 🔥 {s.streak} {t.streak}</p><div className="mt-3"><Bar v={(s.xp%200)/2}/></div></div></div>
+ <div className="grid grid-cols-2 md:grid-cols-3 gap-4"><Stat v={s.done.length} l={t.challengesDone}/><Stat v={s.lessons.length} l={t.lessons}/><Stat v={BADGES.filter(b=>b[2](s)).length+"/"+BADGES.length} l={t.badges}/></div>
+ <section><h3 className="font-bold mb-3">{t.achievements}</h3><div className="flex gap-3 flex-wrap">{BADGES.map(b=><div key={b[1]} className={"glass px-4 py-3 text-sm "+(b[2](s)?"":"opacity-35")}>{b[0]} {b[1]}</div>)}</div></section>
+ <section><h3 className="font-bold mb-3">{t.progress}</h3><div className="glass p-5 space-y-3">{CO.map(c=><div key={c.id}><div className="flex justify-between text-xs mb-1"><span>{c.n}</span><span>{cp(c.id)}%</span></div><Bar v={cp(c.id)}/></div>)}</div></section>
+ <Btn onClick={()=>{if(!window.confirm("Reset all local progress? This cannot be undone."))return;setS({...init,lang:s.lang})}}>{t.resetall}</Btn></div>}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script></body></html>
